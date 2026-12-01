@@ -80,7 +80,23 @@ th{background:#f0f4ed;color:var(--green)}
 .dl-banner-actions{display:flex;gap:6px;flex-shrink:0}
 .bn{border:0;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:bold;background:#edf2eb;color:var(--green);cursor:pointer;text-decoration:none;display:inline-block}
 .bn.primary{background:var(--green);color:#fff}
-@media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.weekbar .nav{border:0;background:#edf2eb;color:var(--green);width:38px;height:38px;border-radius:10px;font-size:20px;font-weight:bold;cursor:pointer;flex-shrink:0}
+.weektitle{flex:1;text-align:center;font-size:13px;font-weight:bold;color:var(--green)}
+.todaybtn{border:0;background:#edf2eb;color:var(--green);border-radius:10px;padding:0 12px;height:38px;font-size:12px;font-weight:bold;cursor:pointer;flex-shrink:0}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:6px}
+.dayb{position:relative;border:1px solid var(--line);background:#fafbf8;color:var(--green);border-radius:12px;padding:8px 0 12px;cursor:pointer;text-align:center;font-family:inherit}
+.dayb .dn{display:block;font-size:10px;font-weight:bold;color:#68766b}
+.dayb .dn .full{display:none}
+.dayb b{display:block;font-size:17px;margin-top:3px}
+.dayb .dot{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:transparent}
+.dayb.has .dot{background:var(--sage)}
+.dayb.future{opacity:.55}
+.dayb.today{border-color:var(--green);border-width:2px}
+.dayb.sel{background:var(--green);border-color:var(--green);color:#fff}
+.dayb.sel .dn{color:#dbe7db}
+.dayb.sel.has .dot{background:#fff}
+@media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}.dayb .dn .full{display:inline}.dayb .dn .short{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -196,6 +212,13 @@ th{background:#f0f4ed;color:var(--green)}
   <section id="pageHistory" class="hidden">
     <div class="card">
       <div class="title">Riwayat Transaksi</div>
+      <div class="weekbar">
+        <button id="weekPrev" class="nav" type="button" aria-label="Minggu sebelumnya">‹</button>
+        <div id="weekTitle" class="weektitle"></div>
+        <button id="weekNext" class="nav" type="button" aria-label="Minggu berikutnya">›</button>
+        <button id="weekToday" class="todaybtn" type="button">Hari ini</button>
+      </div>
+      <div id="weekDays" class="weekdays"></div>
       <label for="historyDate">Tanggal</label>
       <input type="date" id="historyDate">
       <label for="historyFilter">Jenis Riwayat</label>
@@ -722,6 +745,8 @@ function renderHistory() {
   const date = $("historyDate").value || today();
   const filter = $("historyFilter").value;
 
+  renderWeek(date);
+
   let rows = getDailyTransactions(date);
 
   if (filter === "QRIS") rows = rows.filter(t => num(t.qris) > 0);
@@ -730,7 +755,7 @@ function renderHistory() {
 
   rows.sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
 
-  $("historyInfo").textContent = formatDate(date) + " · " + rows.length + " catatan";
+  $("historyInfo").textContent = dayName(date) + ", " + formatDate(date) + " · " + rows.length + " catatan";
   $("historyEmpty").classList.toggle("hidden", rows.length > 0);
 
   const body = $("historyBody");
@@ -784,6 +809,114 @@ async function deleteTransaction(id) {
   renderSummary();
   renderHistory();
   toast("Transaksi berhasil dihapus.");
+}
+
+/* ===== TANGGAL, HARI & TAMPILAN MINGGUAN ===== */
+
+const DAY_FULL = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const DAY_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+function parseYMD(str) {
+  const p = String(str).split("-").map(Number);
+  return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+}
+
+function toYMD(d) {
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function addDays(str, n) {
+  const d = parseYMD(str);
+  d.setDate(d.getDate() + n);
+  return toYMD(d);
+}
+
+function dayName(str) {
+  return DAY_FULL[parseYMD(str).getDay()];
+}
+
+function weekStart(str) {
+  const d = parseYMD(str);
+  const diff = (d.getDay() + 6) % 7; /* Senin = 0 */
+  d.setDate(d.getDate() - diff);
+  return toYMD(d);
+}
+
+function renderWeek(selected) {
+  const box = $("weekDays");
+  if (!box) return;
+  const start = weekStart(selected);
+  const end = addDays(start, 6);
+  const now = today();
+  const withData = new Set(transactions.map(t => t.date));
+
+  const s = parseYMD(start), e = parseYMD(end);
+  $("weekTitle").textContent = s.getMonth() === e.getMonth()
+    ? s.getDate() + " – " + e.getDate() + " " + MONTH_SHORT[e.getMonth()] + " " + e.getFullYear()
+    : s.getDate() + " " + MONTH_SHORT[s.getMonth()] + " – " + e.getDate() + " " + MONTH_SHORT[e.getMonth()] + " " + e.getFullYear();
+
+  box.innerHTML = "";
+  for (let i = 0; i < 7; i++) {
+    const ds = addDays(start, i);
+    const d = parseYMD(ds);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dayb" +
+      (ds === selected ? " sel" : "") +
+      (ds === now ? " today" : "") +
+      (ds > now ? " future" : "") +
+      (withData.has(ds) ? " has" : "");
+
+    const dn = document.createElement("span");
+    dn.className = "dn";
+    const sh = document.createElement("span");
+    sh.className = "short";
+    sh.textContent = DAY_SHORT[d.getDay()];
+    const fu = document.createElement("span");
+    fu.className = "full";
+    fu.textContent = DAY_FULL[d.getDay()];
+    dn.appendChild(sh);
+    dn.appendChild(fu);
+
+    const num = document.createElement("b");
+    num.textContent = d.getDate();
+    const dot = document.createElement("i");
+    dot.className = "dot";
+
+    btn.appendChild(dn);
+    btn.appendChild(num);
+    btn.appendChild(dot);
+    btn.addEventListener("click", () => {
+      $("historyDate").value = ds;
+      $("reportDate").value = ds;
+      renderHistory();
+      renderSummary();
+    });
+    box.appendChild(btn);
+  }
+}
+
+function shiftWeek(n) {
+  const cur = $("historyDate").value || today();
+  $("historyDate").value = addDays(cur, n * 7);
+  renderHistory();
+}
+
+/* Ganti hari otomatis: saat tanggal berganti, form dan riwayat pindah ke hari baru (kosong) */
+let lastDay = today();
+
+function checkNewDay() {
+  const t = today();
+  if (t === lastDay) return;
+  lastDay = t;
+  $("date").value = t;
+  $("reportDate").value = t;
+  $("historyDate").value = t;
+  renderSummary();
+  renderHistory();
+  toast("Hari baru: " + dayName(t) + ", " + formatDate(t));
 }
 
 /* ===== PINDAH HALAMAN ===== */
@@ -946,7 +1079,7 @@ function downloadJPG(skipLogo) {
   ctx.strokeStyle = "#e0e6dc";
   ctx.lineWidth = 2;
   ctx.stroke();
-  [["Nama Kasir", kasirText], ["Area", areaText], ["Tanggal", formatDate(date)]].forEach(([l, v], i) => {
+  [["Nama Kasir", kasirText], ["Area", areaText], ["Tanggal", dayName(date) + ", " + formatDate(date)]].forEach(([l, v], i) => {
     const by = y + 48 + i * 38;
     txt(l, M + 26, by, F(24, true), "#68766b");
     txt(": " + v, M + 210, by, F(24), "#304036", "left", CW - 240);
@@ -1299,6 +1432,18 @@ function init() {
   on("btnJpg", "click", downloadJPG);
   on("historyDate", "change", renderHistory);
   on("historyFilter", "change", renderHistory);
+  on("weekPrev", "click", () => shiftWeek(-1));
+  on("weekNext", "click", () => shiftWeek(1));
+  on("weekToday", "click", () => {
+    $("historyDate").value = today();
+    $("reportDate").value = today();
+    renderHistory();
+    renderSummary();
+  });
+
+  setInterval(checkNewDay, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNewDay(); });
+  window.addEventListener("focus", checkNewDay);
 
   on("dlgOk", "click", () => dlgDone(true));
   on("dlgCancel", "click", () => dlgDone(false));
