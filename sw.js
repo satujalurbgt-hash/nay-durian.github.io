@@ -1,9 +1,8 @@
 /* Service worker NAY NAY DURIAN - cache agar bisa dibuka offline */
-const CACHE = "nay-nay-durian-v2";
+const CACHE = "nay-nay-durian-v3";
 const FILES = [
   "./",
   "./index.html",
-  "./manifest.json",
   "./nay.jpeg"
 ];
 
