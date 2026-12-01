@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAY NAY DURIAN</title>
+<meta name="theme-color" content="#365b43">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NAY NAY">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--green:#365b43;--sage:#8da58c;--cream:#f5f4ec;--ink:#304036;--muted:#879187;--line:#e7e9e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(130deg,#294d36,#64866b);color:#fff;padding:17px}
+.brand{max-width:950px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:62px;height:62px;border-radius:16px;background:#ffffff22;display:grid;place-items:center;font-size:32px;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.brand h1{margin:0;font-size:20px;letter-spacing:1px}
+.brand p{margin:5px 0 0;font-size:10px;opacity:.8}
+main{max-width:950px;margin:auto;padding:15px 15px 100px}
+.hero{background:linear-gradient(120deg,#6f8d72,#a4b49a);border-radius:17px;padding:20px;color:#fff;margin-bottom:15px}
+.hero h2{margin:8px 0}.hero p{margin:0;font-size:12px}
+.warn{background:#fff3d6;color:#7a5a10;border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 5px 18px #334b3510}
+.title{color:var(--green);font-weight:bold;font-size:16px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:bold;color:#68766b;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #e0e6dc;border-radius:10px;background:#fafbf8;color:var(--ink);font-size:14px}
+input:focus,select:focus{outline:2px solid #8da58c55;border-color:var(--sage)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:10px;padding:13px;font-size:13px;font-weight:bold;cursor:pointer}
+.primary{background:var(--green);color:#fff}
+.soft{background:#edf2eb;color:var(--green)}
+.danger{background:#f8eae8;color:#a65e58}
+.full{width:100%;margin-top:14px}
+.preview{margin-top:12px;background:#f0f4ed;padding:13px;border-radius:10px}
+.preview strong{display:block;font-size:21px;color:var(--green);margin-top:5px}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#f2f5ef;padding:13px;border-radius:11px}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;color:var(--green);font-size:16px;margin-top:6px;overflow-wrap:anywhere}
+.stat.total{background:var(--green)}
+.stat.total small,.stat.total strong{color:#fff}
+.detail{background:#fafbf8;border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:12px}
+.detail h4{margin:0 0 10px;color:var(--green)}
+.detail-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.detail-row:last-child{border-bottom:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.tabs button{border:0;background:#e8ede5;color:var(--green);padding:13px 5px;border-radius:10px;font-size:12px;font-weight:bold;cursor:pointer}
+.tabs button.active{background:var(--green);color:#fff}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f0f4ed;color:var(--green)}
+.hidden{display:none!important}
+.muted{font-size:11px;color:var(--muted)}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:#20362999;display:grid;place-items:center;padding:15px;z-index:10;overflow:auto}
+.modal-bg.top{z-index:30}
+.modal{background:#fff;padding:22px;border-radius:17px;width:100%;max-width:350px;text-align:center}
+.modal.wide{max-width:420px}
+.modal.dl h3{margin:0 0 4px}
+.modal.dl p{margin:0;white-space:normal}
+.dl-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.modal .dl-btns .btn{margin-top:0;padding:12px 8px;text-align:center}
+.dl-prev{max-height:34vh;overflow-y:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:#fafbf8}
+.modal .dl-prev img{border:0;border-radius:0;display:block}
+.modal h3{color:var(--green);margin-top:0}
+.modal p{white-space:pre-line;font-size:14px}
+.modal button,.modal input,.modal a.btn{width:100%;margin-top:9px;display:block;text-decoration:none}
+.modal img{width:100%;border:1px solid var(--line);border-radius:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 17px;border-radius:10px;z-index:40;font-size:12px}
+.pill{border:0;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:bold;background:#ffffff33;color:#fff;cursor:pointer;margin-top:8px}
+.dl-banner{position:fixed;top:10px;left:50%;width:calc(100% - 20px);max-width:520px;z-index:50;background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:16px;box-shadow:0 10px 30px #20362955;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;gap:10px;transform:translate(-50%,-160%);transition:transform .35s ease;pointer-events:none}
+.dl-banner.show{transform:translate(-50%,0);pointer-events:auto}
+.dl-banner-text{min-width:0}
+.dl-banner-text b{display:block;font-size:13px;color:var(--green)}
+.dl-banner-text small{display:block;font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-banner-actions{display:flex;gap:6px;flex-shrink:0}
+.bn{border:0;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:bold;background:#edf2eb;color:var(--green);cursor:pointer;text-decoration:none;display:inline-block}
+.bn.primary{background:var(--green);color:#fff}
+@media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo" id="logoBox">🌿</div>
+    <div>
+      <h1>NAY NAY DURIAN</h1>
+      <p>SMART SALES MANAGEMENT</p>
+      <button id="btnInstall" class="pill hidden" type="button">📲 Install Aplikasi</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <small>SELAMAT DATANG</small>
+    <h2>Kelola Penjualan Lebih Mudah</h2>
+    <p>Aplikasi pencatatan penjualan NAY NAY DURIAN.</p>
+  </div>
+
+  <div id="storageWarn" class="warn hidden">
+    Penyimpanan browser tidak tersedia di sini. Data hanya tersimpan sementara dan hilang saat halaman ditutup. Buka file ini langsung di Chrome/Safari agar data tersimpan permanen.
+  </div>
+
+  <nav class="tabs">
+    <button id="navSales" class="active" type="button">🧾 Penjualan</button>
+    <button id="navSummary" type="button">📊 Ringkasan</button>
+    <button id="navHistory" type="button">📋 Riwayat</button>
+  </nav>
+
+  <section id="pageSales">
+    <div class="card">
+      <div class="title">1. Data Kasir</div>
+      <label for="cashier">Nama Kasir</label>
+      <div class="grid">
+        <select id="cashier"></select>
+        <button id="btnAddCashier" class="btn soft" type="button">＋ Tambah Kasir</button>
+      </div>
+      <label for="area">Area / Lokasi</label>
+      <input id="area" placeholder="Contoh: Dalung 1">
+      <label for="date">Tanggal Transaksi</label>
+      <input type="date" id="date">
+    </div>
+
+    <div class="card">
+      <div class="title">2. Input Penjualan</div>
+      <label for="type">Jenis Durian</label>
+      <select id="type">
+        <option value="A">Durian A</option>
+        <option value="AB">Durian AB</option>
+        <option value="C">Durian C</option>
+        <option value="MONTONG">Montong</option>
+      </select>
+
+      <div id="normalForm">
+        <label for="fruitCount">Jumlah Buah</label>
+        <input type="number" id="fruitCount" min="0" placeholder="Jumlah buah">
+        <label for="fruitTotal">Total Penjualan (Rp)</label>
+        <input type="number" id="fruitTotal" min="1" placeholder="Total penjualan">
+      </div>
+
+      <div id="montongForm" class="hidden">
+        <label for="montongBanyak">Banyak Montong</label>
+        <input type="number" id="montongBanyak" min="0" placeholder="Jumlah banyak">
+        <label for="montongKg">Berat (KG)</label>
+        <input type="number" id="montongKg" min="0" step="0.01" placeholder="Berat KG">
+        <label for="montongPrice">Harga per KG (Rp)</label>
+        <input type="number" id="montongPrice" min="0" placeholder="Harga per KG">
+        <div class="preview">
+          <small>TOTAL MONTONG</small>
+          <strong id="montongPreview">Rp0</strong>
+        </div>
+      </div>
+
+      <button id="btnSale" class="btn primary full" type="button">SIMPAN PENJUALAN →</button>
+    </div>
+
+    <div class="card">
+      <div class="title">3. Catatan Rijek</div>
+      <label for="rejectCount">Jumlah Buah Rijek</label>
+      <input type="number" id="rejectCount" min="1" placeholder="Jumlah buah rijek">
+      <button id="btnReject" class="btn soft full" type="button">SIMPAN RIJEK</button>
+    </div>
+
+    <div class="card">
+      <div class="title">4. Catat Pengeluaran</div>
+      <label for="expenseNote">Keterangan Pengeluaran</label>
+      <input id="expenseNote" placeholder="Contoh: bensin, plastik, makan">
+      <label for="expenseAmount">Jumlah Pengeluaran (Rp)</label>
+      <input type="number" id="expenseAmount" min="1" placeholder="Jumlah pengeluaran">
+      <button id="btnExpense" class="btn soft full" type="button">SIMPAN PENGELUARAN</button>
+      <p class="muted">Pengeluaran akan mengurangi penjualan bersih pada tanggal transaksi.</p>
+    </div>
+  </section>
+
+  <section id="pageSummary" class="hidden">
+    <div class="card">
+      <div class="title">Ringkasan Penjualan Harian</div>
+      <label for="reportDate">Pilih Tanggal</label>
+      <input type="date" id="reportDate">
+      <div class="summary" id="summary"></div>
+      <div class="detail">
+        <h4>Rincian Pengeluaran</h4>
+        <div id="expenseDetails"></div>
+      </div>
+      <button id="btnJpg" class="btn primary full" type="button">DOWNLOAD LAPORAN JPG</button>
+    </div>
+  </section>
+
+  <section id="pageHistory" class="hidden">
+    <div class="card">
+      <div class="title">Riwayat Transaksi</div>
+      <label for="historyDate">Tanggal</label>
+      <input type="date" id="historyDate">
+      <label for="historyFilter">Jenis Riwayat</label>
+      <select id="historyFilter">
+        <option value="ALL">Semua Transaksi</option>
+        <option value="QRIS">Pembayaran QRIS</option>
+        <option value="TUNAI">Pembayaran Tunai</option>
+        <option value="PENGELUARAN">Pengeluaran</option>
+        <option value="RIJEK">Rijek</option>
+      </select>
+      <div id="historyInfo" class="muted"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jam</th><th>Kasir</th><th>Area</th><th>Jenis</th><th>Buah</th>
+              <th>KG</th><th>Total</th><th>Pembayaran</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <div id="historyEmpty" class="empty hidden">Belum ada transaksi.</div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL PEMBAYARAN -->
+<div id="paymentModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3>Pilih Pembayaran</h3>
+    <p id="paymentTotal"></p>
+    <button id="payQris" class="btn primary" type="button">BAYAR QRIS</button>
+    <button id="payCash" class="btn soft" type="button">BAYAR TUNAI</button>
+    <button id="payCancel" class="btn danger" type="button">BATAL</button>
+  </div>
+</div>
+
+<!-- NOTIFIKASI INSTALL APLIKASI (turun dari atas) -->
+<div id="installBanner" class="dl-banner" role="dialog" aria-label="Install aplikasi">
+  <div class="dl-banner-text">
+    <b>📲 Pasang aplikasi di HP</b>
+    <small id="installText" style="white-space:normal"></small>
+  </div>
+  <div class="dl-banner-actions">
+    <button id="installGo" class="bn primary" type="button">Install</button>
+    <button id="installClose" class="bn" type="button">✕</button>
+  </div>
+</div>
+
+<!-- DIALOG UMUM (pengganti alert / confirm / prompt) -->
+<div id="dlg" class="modal-bg top hidden">
+  <div class="modal">
+    <h3 id="dlgTitle"></h3>
+    <p id="dlgMsg"></p>
+    <input id="dlgInput" class="hidden">
+    <button id="dlgOk" class="btn primary" type="button">OK</button>
+    <button id="dlgCancel" class="btn soft" type="button">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL HASIL LAPORAN JPG -->
+<div id="imgModal" class="modal-bg top hidden">
+  <div class="modal wide dl">
+    <h3>Laporan Siap ✅</h3>
+    <p class="muted">Jika tidak terunduh, tekan lama gambar lalu pilih "Simpan gambar".</p>
+    <div class="dl-btns">
+      <a id="reportLink" class="btn primary" href="#">⬇ DOWNLOAD</a>
+      <button id="reportShare" class="btn soft hidden" type="button">📤 BAGIKAN</button>
+    </div>
+    <div class="dl-prev"><img id="reportImg" alt="Laporan penjualan"></div>
+    <button id="imgClose" class="btn danger" type="button">TUTUP</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const LOGO_SRC = "nay.jpeg";
+
+/* ===== PENYIMPANAN (dengan cadangan jika localStorage diblokir) ===== */
+
+const TX_KEY = "durian_pos_v3_transactions";
+const CASHIER_KEY = "durian_pos_v3_cashiers";
+const AREA_KEY = "durian_pos_v3_cashier_areas";
+
+const memStore = {};
+let store = null;
+try {
+  localStorage.setItem("__t", "1");
+  localStorage.removeItem("__t");
+  store = localStorage;
+} catch (e) {
+  store = null;
+}
+
+function loadData(key, fallback) {
+  try {
+    const raw = store ? store.getItem(key) : memStore[key];
+    if (raw === null || raw === undefined) return fallback;
+    const data = JSON.parse(raw);
+    return data ?? fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function writeData(key, value) {
+  const text = JSON.stringify(value);
+  if (store) store.setItem(key, text);
+  else memStore[key] = text;
+}
+
+let transactions = loadData(TX_KEY, []);
+let cashiers = loadData(CASHIER_KEY, ["Kasir 1"]);
+let cashierAreas = loadData(AREA_KEY, {});
+let pendingSale = null;
+
+if (!Array.isArray(transactions)) transactions = [];
+if (!Array.isArray(cashiers) || !cashiers.length) cashiers = ["Kasir 1"];
+if (!cashierAreas || typeof cashierAreas !== "object" || Array.isArray(cashierAreas)) cashierAreas = {};
+
+function saveData() {
+  try {
+    writeData(TX_KEY, transactions);
+    writeData(CASHIER_KEY, cashiers);
+    writeData(AREA_KEY, cashierAreas);
+    return true;
+  } catch (e) {
+    notify("Penyimpanan gagal. Periksa ruang penyimpanan browser.");
+    return false;
+  }
+}
+
+/* ===== FUNGSI UMUM ===== */
+
+function $(id) { return document.getElementById(id); }
+
+function on(id, eventName, handler) {
+  const el = $(id);
+  if (el) el.addEventListener(eventName, handler);
+}
+
+function num(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function rupiah(value) {
+  return "Rp" + Math.round(num(value)).toLocaleString("id-ID");
+}
+
+function newId() {
+  return Date.now() + Math.random();
+}
+
+function today() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function currentTime() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  const p = value.split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : value;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function toast(message) {
+  const old = document.querySelector(".toast");
+  if (old) old.remove();
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = message;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+/* ===== DIALOG KUSTOM ===== */
+
+let dlgState = null;
+
+function dialog(opts) {
+  return new Promise(resolve => {
+    if (dlgState) dlgDone(false);
+    dlgState = { resolve, input: !!opts.input };
+    $("dlgTitle").textContent = opts.title || "NAY NAY DURIAN";
+    $("dlgMsg").textContent = opts.message || "";
+    $("dlgInput").classList.toggle("hidden", !opts.input);
+    $("dlgInput").value = "";
+    $("dlgInput").placeholder = opts.placeholder || "";
+    $("dlgOk").textContent = opts.ok || "OK";
+    $("dlgCancel").textContent = opts.cancel || "Batal";
+    $("dlgCancel").classList.toggle("hidden", !opts.showCancel);
+    $("dlg").classList.remove("hidden");
+    if (opts.input) setTimeout(() => $("dlgInput").focus(), 50);
+  });
+}
+
+function dlgDone(ok) {
+  if (!dlgState) return;
+  const s = dlgState;
+  dlgState = null;
+  const value = $("dlgInput").value;
+  $("dlg").classList.add("hidden");
+  if (ok) s.resolve(s.input ? value : true);
+  else s.resolve(s.input ? null : false);
+}
+
+function notify(message) {
+  return dialog({ title: "Perhatian", message });
+}
+
+function ask(message, okText) {
+  return dialog({ title: "Konfirmasi", message, showCancel: true, ok: okText || "Ya" });
+}
+
+function askText(message, placeholder) {
+  return dialog({ title: "Tambah Kasir", message, input: true, placeholder, showCancel: true, ok: "Simpan" });
+}
+
+/* ===== KASIR ===== */
+
+function renderCashiers() {
+  $("cashier").innerHTML = "";
+  cashiers.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    $("cashier").appendChild(option);
+  });
+}
+
+function syncArea() {
+  $("area").value = cashierAreas[$("cashier").value] || "";
+}
+
+function getArea() {
+  const cashier = $("cashier").value || "-";
+  const area = $("area").value.trim();
+  if (cashier !== "-") cashierAreas[cashier] = area;
+  return area || "-";
+}
+
+async function addCashier() {
+  const name = await askText("Masukkan nama kasir baru:", "Contoh: Kasir 2");
+  if (name === null) return;
+  const clean = name.trim();
+  if (!clean) {
+    await notify("Nama kasir tidak boleh kosong.");
+    return;
+  }
+
+  if (cashiers.some(item => item.toLowerCase() === clean.toLowerCase())) {
+    await notify("Nama kasir sudah terdaftar.");
+    return;
+  }
+
+  cashiers.push(clean);
+  if (!saveData()) { cashiers.pop(); return; }
+
+  renderCashiers();
+  $("cashier").value = clean;
+  syncArea();
+  toast("Kasir berhasil ditambahkan.");
+}
+
+/* ===== PENJUALAN ===== */
+
+function changeType() {
+  const isMontong = $("type").value === "MONTONG";
+  $("normalForm").classList.toggle("hidden", isMontong);
+  $("montongForm").classList.toggle("hidden", !isMontong);
+  updatePreview();
+}
+
+function updatePreview() {
+  $("montongPreview").textContent = rupiah(num($("montongKg").value) * num($("montongPrice").value));
+}
+
+async function openPayment() {
+  const type = $("type").value;
+  const date = $("date").value;
+  const cashier = $("cashier").value;
+
+  if (!date || !cashier) {
+    await notify("Tanggal dan kasir harus diisi.");
+    return;
+  }
+
+  const sale = {
+    id: newId(), date, time: currentTime(), cashier, area: getArea(), type,
+    banyak: 0, buah: 0, kg: 0, pricePerKg: 0, total: 0, qris: 0, cash: 0
+  };
+
+  if (type === "MONTONG") {
+    sale.banyak = num($("montongBanyak").value);
+    sale.kg = num($("montongKg").value);
+    sale.pricePerKg = num($("montongPrice").value);
+
+    if (sale.kg <= 0 || sale.pricePerKg <= 0) {
+      await notify("Masukkan berat KG dan harga per KG.");
+      return;
+    }
+    sale.total = Math.round(sale.kg * sale.pricePerKg);
+  } else {
+    sale.buah = num($("fruitCount").value);
+    sale.total = Math.round(num($("fruitTotal").value));
+
+    if (sale.buah <= 0) {
+      await notify("Masukkan jumlah buah.");
+      return;
+    }
+    if (sale.total <= 0) {
+      await notify("Masukkan total penjualan.");
+      return;
+    }
+  }
+
+  pendingSale = sale;
+  $("paymentTotal").textContent = "Total: " + rupiah(sale.total);
+  $("paymentModal").classList.remove("hidden");
+}
+
+function confirmPayment(method) {
+  if (!pendingSale) return;
+
+  if (method === "QRIS") pendingSale.qris = pendingSale.total;
+  else pendingSale.cash = pendingSale.total;
+
+  transactions.push(pendingSale);
+
+  if (!saveData()) {
+    transactions.pop();
+    return;
+  }
+
+  const savedDate = pendingSale.date;
+  closePayment();
+  clearSaleForm();
+
+  $("reportDate").value = savedDate;
+  $("historyDate").value = savedDate;
+
+  showPage("history");
+  toast("Penjualan berhasil disimpan.");
+}
+
+function closePayment() {
+  $("paymentModal").classList.add("hidden");
+  pendingSale = null;
+}
+
+function clearSaleForm() {
+  ["fruitCount", "fruitTotal", "montongBanyak", "montongKg", "montongPrice"]
+    .forEach(id => { $(id).value = ""; });
+  updatePreview();
+}
+
+/* ===== RIJEK ===== */
+
+async function saveReject() {
+  const count = num($("rejectCount").value);
+  const date = $("date").value || today();
+
+  if (count <= 0) {
+    await notify("Masukkan jumlah buah rijek.");
+    return;
+  }
+
+  transactions.push({
+    id: newId(), date, time: currentTime(), cashier: $("cashier").value || "-",
+    area: getArea(), type: "RIJEK", banyak: 0, buah: count, kg: 0,
+    pricePerKg: 0, total: 0, qris: 0, cash: 0
+  });
+
+  if (!saveData()) {
+    transactions.pop();
+    return;
+  }
+
+  $("rejectCount").value = "";
+  $("reportDate").value = date;
+  $("historyDate").value = date;
+  renderSummary();
+  renderHistory();
+  toast("Catatan rijek berhasil disimpan.");
+}
+
+/* ===== PENGELUARAN ===== */
+
+async function saveExpense() {
+  const note = $("expenseNote").value.trim();
+  const amount = Math.round(num($("expenseAmount").value));
+  const date = $("date").value || today();
+
+  if (!note) { await notify("Masukkan keterangan pengeluaran."); return; }
+  if (amount <= 0) { await notify("Masukkan jumlah pengeluaran."); return; }
+  if (!(await ask("Simpan pengeluaran " + rupiah(amount) + "?", "Simpan"))) return;
+
+  transactions.push({
+    id: newId(), date, time: currentTime(), cashier: $("cashier").value || "-",
+    area: getArea(), type: "PENGELUARAN", description: note, expense: amount,
+    banyak: 0, buah: 0, kg: 0, pricePerKg: 0, total: -amount, qris: 0, cash: 0
+  });
+
+  if (!saveData()) {
+    transactions.pop();
+    return;
+  }
+
+  $("expenseNote").value = "";
+  $("expenseAmount").value = "";
+  $("reportDate").value = date;
+  $("historyDate").value = date;
+  renderSummary();
+  renderHistory();
+  toast("Pengeluaran berhasil disimpan.");
+}
+
+/* ===== LAPORAN ===== */
+
+function getDailyTransactions(date) {
+  return transactions.filter(t => t.date === date);
+}
+
+function isSale(t) {
+  return t.type !== "RIJEK" && t.type !== "PENGELUARAN";
+}
+
+function expenseOf(t) {
+  return num(t.expense || Math.abs(num(t.total)));
+}
+
+function sumBy(list, fn) {
+  return list.reduce((s, t) => s + num(fn(t)), 0);
+}
+
+function renderSummary() {
+  const date = $("reportDate").value || today();
+  const daily = getDailyTransactions(date);
+
+  const sales = daily.filter(isSale);
+  const expensesList = daily.filter(t => t.type === "PENGELUARAN");
+  const rejects = daily.filter(t => t.type === "RIJEK");
+
+  const totalSales = sumBy(sales, t => t.total);
+  const totalExpense = sumBy(expensesList, expenseOf);
+  const net = totalSales - totalExpense;
+  const qris = sumBy(sales, t => t.qris);
+  const cash = sumBy(sales, t => t.cash);
+
+  const buahOf = k => sumBy(sales.filter(t => t.type === k), t => t.buah);
+  const montong = sales.filter(t => t.type === "MONTONG");
+  const kg = Math.round(sumBy(montong, t => t.kg) * 100) / 100;
+
+  const items = [
+    ["Jumlah Transaksi", sales.length],
+    ["Durian A", buahOf("A") + " Buah"],
+    ["Durian AB", buahOf("AB") + " Buah"],
+    ["Durian C", buahOf("C") + " Buah"],
+    ["Montong Banyak", sumBy(montong, t => t.banyak)],
+    ["Montong KG", kg.toLocaleString("id-ID") + " KG"],
+    ["Jumlah Rijek", sumBy(rejects, t => t.buah) + " Buah"],
+    ["Pembayaran QRIS", rupiah(qris)],
+    ["Pembayaran Tunai", rupiah(cash)],
+    ["Total Penjualan", rupiah(totalSales)],
+    ["Total Pengeluaran", rupiah(totalExpense)]
+  ];
+
+  const box = $("summary");
+  box.innerHTML = "";
+
+  items.forEach(([label, value]) => {
+    const div = document.createElement("div");
+    div.className = "stat";
+    div.innerHTML = "<small>" + escapeHTML(label) + "</small><strong>" + escapeHTML(value) + "</strong>";
+    box.appendChild(div);
+  });
+
+  const totalBox = document.createElement("div");
+  totalBox.className = "stat total";
+  totalBox.innerHTML = "<small>TOTAL BERSIH</small><strong>" + escapeHTML(rupiah(net)) + "</strong>";
+  box.appendChild(totalBox);
+
+  renderExpenseDetails(expensesList, totalExpense);
+}
+
+function renderExpenseDetails(list, total) {
+  const box = $("expenseDetails");
+  box.innerHTML = "";
+
+  if (!list.length) {
+    box.innerHTML = '<div class="detail-row"><span>Belum ada pengeluaran</span><strong>' + rupiah(0) + "</strong></div>";
+    return;
+  }
+
+  list.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "detail-row";
+    row.innerHTML = "<span>" + escapeHTML(t.description || "Pengeluaran") + "</span><strong>" + rupiah(expenseOf(t)) + "</strong>";
+    box.appendChild(row);
+  });
+
+  const totalRow = document.createElement("div");
+  totalRow.className = "detail-row";
+  totalRow.innerHTML = "<strong>Total Pengeluaran</strong><strong>" + rupiah(total) + "</strong>";
+  box.appendChild(totalRow);
+}
+
+/* ===== RIWAYAT ===== */
+
+function renderHistory() {
+  const date = $("historyDate").value || today();
+  const filter = $("historyFilter").value;
+
+  let rows = getDailyTransactions(date);
+
+  if (filter === "QRIS") rows = rows.filter(t => num(t.qris) > 0);
+  else if (filter === "TUNAI") rows = rows.filter(t => num(t.cash) > 0);
+  else if (filter !== "ALL") rows = rows.filter(t => t.type === filter);
+
+  rows.sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
+
+  $("historyInfo").textContent = formatDate(date) + " · " + rows.length + " catatan";
+  $("historyEmpty").classList.toggle("hidden", rows.length > 0);
+
+  const body = $("historyBody");
+  body.innerHTML = "";
+
+  rows.forEach(t => {
+    const payment = num(t.qris) > 0 ? "QRIS" : num(t.cash) > 0 ? "TUNAI" : "-";
+    const amount = t.type === "PENGELUARAN" ? -expenseOf(t) : num(t.total);
+    const tr = document.createElement("tr");
+
+    const values = [
+      t.time || "-",
+      t.cashier || "-",
+      t.area || "-",
+      t.type === "PENGELUARAN" ? "PENGELUARAN: " + (t.description || "") : t.type,
+      t.type === "MONTONG" ? "-" : num(t.buah),
+      t.type === "MONTONG" ? num(t.kg) : "-",
+      rupiah(amount),
+      payment
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    const action = document.createElement("td");
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn danger";
+    del.textContent = "Hapus";
+    del.addEventListener("click", () => deleteTransaction(t.id));
+    action.appendChild(del);
+    tr.appendChild(action);
+    body.appendChild(tr);
+  });
+}
+
+async function deleteTransaction(id) {
+  if (!(await ask("Yakin ingin menghapus transaksi ini?", "Hapus"))) return;
+
+  const old = transactions;
+  transactions = transactions.filter(t => t.id !== id);
+
+  if (!saveData()) {
+    transactions = old;
+    return;
+  }
+
+  renderSummary();
+  renderHistory();
+  toast("Transaksi berhasil dihapus.");
+}
+
+/* ===== PINDAH HALAMAN ===== */
+
+function showPage(page) {
+  ["sales", "summary", "history"].forEach(name => {
+    const cap = name.charAt(0).toUpperCase() + name.slice(1);
+    $("page" + cap).classList.toggle("hidden", name !== page);
+    $("nav" + cap).classList.toggle("active", name === page);
+  });
+
+  if (page === "summary") renderSummary();
+  if (page === "history") renderHistory();
+}
+
+/* ===== LAPORAN JPG ===== */
+
+function fitText(ctx, text, maxWidth) {
+  text = String(text);
+  while (ctx.measureText(text).width > maxWidth && text.length > 1) {
+    text = text.slice(0, -1);
+  }
+  return text;
+}
+
+let shareFile = null;
+
+function rrPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxW, maxLines) {
+  const words = String(text).split(" ");
+  const lines = [];
+  let cur = "";
+  words.forEach(w => {
+    const t = cur ? cur + " " + w : w;
+    if (!cur || ctx.measureText(t).width <= maxW) cur = t;
+    else { lines.push(cur); cur = w; }
+  });
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) {
+    lines[maxLines - 1] = lines.slice(maxLines - 1).join(" ");
+    lines.length = maxLines;
+  }
+  return lines.map(l => fitText(ctx, l, maxW));
+}
+
+function downloadJPG(skipLogo) {
+  const date = $("reportDate").value || today();
+  const rows = getDailyTransactions(date)
+    .slice()
+    .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+
+  const sales = rows.filter(isSale);
+  const expenses = rows.filter(t => t.type === "PENGELUARAN");
+  const rejects = rows.filter(t => t.type === "RIJEK");
+
+  const totalSales = sumBy(sales, t => t.total);
+  const totalExpense = sumBy(expenses, expenseOf);
+  const net = totalSales - totalExpense;
+  const qrisTotal = sumBy(sales, t => t.qris);
+  const cashTotal = sumBy(sales, t => t.cash);
+  const rijekTotal = sumBy(rejects, t => t.buah);
+
+  const uniq = list => [...new Set(list.map(v => String(v || "").trim()).filter(v => v && v !== "-"))];
+  const kasirList = uniq(rows.map(t => t.cashier));
+  const areaList = uniq(rows.map(t => t.area));
+  const kasirText = kasirList.join(", ") || "-";
+  const areaText = areaList.join(", ") || "-";
+  const manyWho = kasirList.length > 1 || areaList.length > 1;
+
+  const W = 1080, M = 40, CW = W - M * 2;
+  const big = document.createElement("canvas");
+  big.width = W;
+  big.height = Math.min(15000, 1700 + (rows.length + expenses.length) * 90);
+  const ctx = big.getContext("2d");
+  const F = (size, bold) => (bold ? "bold " : "") + size + "px Arial, sans-serif";
+  let y = 0;
+
+  const txt = (str, x, yy, font, color, align, maxW) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align || "left";
+    ctx.fillText(maxW ? fitText(ctx, str, maxW) : String(str), x, yy);
+    ctx.textAlign = "left";
+  };
+
+  const sectionTitle = text => {
+    y += 14;
+    txt(text, M, y + 26, F(28, true), "#365b43");
+    y += 44;
+  };
+
+  const listCard = items => {
+    const hs = items.map(i => i.h || (i.d ? 72 : 60));
+    const total = hs.reduce((a, b) => a + b, 0);
+    ctx.save();
+    rrPath(ctx, M, y, CW, total, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.clip();
+    let yy = y;
+    items.forEach((it, i) => {
+      const h = hs[i];
+      if (it.bg) { ctx.fillStyle = it.bg; ctx.fillRect(M, yy, CW, h); }
+      const base = it.d ? yy + 32 : yy + h / 2 + 9;
+      txt(it.label, M + 26, base, F(26, true), "#304036", "left", 600);
+      txt(it.value, W - M - 26, base, F(26, true), it.color || "#365b43", "right", 330);
+      if (it.d) txt(it.d, M + 26, yy + 58, F(20), "#879187", "left", CW - 60);
+      if (i < items.length - 1) {
+        ctx.fillStyle = "#e7e9e1";
+        ctx.fillRect(M + 20, yy + h - 1, CW - 40, 2);
+      }
+      yy += h;
+    });
+    ctx.restore();
+    rrPath(ctx, M, y, CW, total, 18);
+    ctx.strokeStyle = "#e0e6dc";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    y += total + 8;
+  };
+
+  ctx.fillStyle = "#f5f4ec";
+  ctx.fillRect(0, 0, W, big.height);
+
+  /* Header */
+  const grad = ctx.createLinearGradient(0, 0, W, 140);
+  grad.addColorStop(0, "#294d36");
+  grad.addColorStop(1, "#64866b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, 140);
+  let tx = M;
+  if (skipLogo !== true && logoImg && logoImg.complete && logoImg.naturalWidth) {
+    rrPath(ctx, M, 22, 96, 96, 20);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    const sc = Math.min(80 / logoImg.naturalWidth, 80 / logoImg.naturalHeight);
+    const lw = logoImg.naturalWidth * sc;
+    const lh = logoImg.naturalHeight * sc;
+    try { ctx.drawImage(logoImg, M + (96 - lw) / 2, 22 + (96 - lh) / 2, lw, lh); } catch (e) { /* abaikan */ }
+    tx = M + 120;
+  }
+  txt("NAY NAY DURIAN", tx, 70, F(50, true), "#ffffff");
+  txt("LAPORAN PENJUALAN HARIAN", tx, 112, F(24), "#dbe7db");
+  y = 164;
+
+  /* Data kasir */
+  const infoH = 28 + 3 * 38;
+  rrPath(ctx, M, y, CW, infoH, 18);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "#e0e6dc";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  [["Nama Kasir", kasirText], ["Area", areaText], ["Tanggal", formatDate(date)]].forEach(([l, v], i) => {
+    const by = y + 48 + i * 38;
+    txt(l, M + 26, by, F(24, true), "#68766b");
+    txt(": " + v, M + 210, by, F(24), "#304036", "left", CW - 240);
+  });
+  y += infoH + 16;
+
+  /* Total bersih */
+  const netGrad = ctx.createLinearGradient(M, y, W - M, y + 170);
+  netGrad.addColorStop(0, "#294d36");
+  netGrad.addColorStop(1, "#537b5c");
+  rrPath(ctx, M, y, CW, 170, 22);
+  ctx.fillStyle = netGrad;
+  ctx.fill();
+  txt("TOTAL BERSIH", M + 32, y + 44, F(22, true), "#cfe0cf");
+  txt(rupiah(net), M + 32, y + 112, F(64, true), "#ffffff", "left", CW - 64);
+  txt(sales.length + " transaksi penjualan", M + 32, y + 150, F(22), "#e6efe6");
+  y += 170 + 8;
+
+  /* Ringkasan 3 kolom */
+  sectionTitle("Ringkasan");
+  const buahOf = k => sumBy(sales.filter(t => t.type === k), t => t.buah);
+  const montong = sales.filter(t => t.type === "MONTONG");
+  const kgTotal = Math.round(sumBy(montong, t => t.kg) * 100) / 100;
+  const cards = [
+    ["Total Penjualan", rupiah(totalSales)],
+    ["QRIS", rupiah(qrisTotal)],
+    ["Tunai", rupiah(cashTotal)],
+    ["Durian A", buahOf("A") + " buah"],
+    ["Durian AB", buahOf("AB") + " buah"],
+    ["Durian C", buahOf("C") + " buah"],
+    ["Montong", sumBy(montong, t => t.banyak) + " · " + kgTotal.toLocaleString("id-ID") + " KG"],
+    ["Rijek", rijekTotal + " buah"],
+    ["Pengeluaran", rupiah(totalExpense)]
+  ];
+  const cw = (CW - 20) / 3;
+  cards.forEach(([l, v], i) => {
+    const x = M + (i % 3) * (cw + 10);
+    const yy = y + Math.floor(i / 3) * 100;
+    rrPath(ctx, x, yy, cw, 90, 16);
+    ctx.fillStyle = "#e9efe5";
+    ctx.fill();
+    txt(l, x + 20, yy + 34, F(20, true), "#68766b", "left", cw - 40);
+    txt(v, x + 20, yy + 72, F(28, true), l === "Pengeluaran" || l === "Rijek" ? "#a65e58" : "#365b43", "left", cw - 40);
+  });
+  y += 300;
+
+  /* Rincian pengeluaran (hanya jika ada) */
+  if (expenses.length) {
+    sectionTitle("Rincian Pengeluaran");
+    const items = expenses.map(t => ({ label: t.description || "Pengeluaran", value: rupiah(expenseOf(t)), color: "#a65e58" }));
+    items.push({ label: "Total", value: rupiah(totalExpense), color: "#a65e58", bg: "#f8eae8" });
+    listCard(items);
+  }
+
+  /* Rincian transaksi */
+  sectionTitle("Rincian Transaksi (" + rows.length + ")");
+  const typeName = { A: "Durian A", AB: "Durian AB", C: "Durian C", MONTONG: "Montong", RIJEK: "Rijek" };
+
+  if (!rows.length) {
+    listCard([{ label: "Belum ada transaksi", value: "-" }]);
+  } else {
+    listCard(rows.map(t => {
+      const isExp = t.type === "PENGELUARAN";
+      const isRj = t.type === "RIJEK";
+      const payment = num(t.qris) > 0 ? "QRIS" : num(t.cash) > 0 ? "TUNAI" : "";
+      const qty = isExp ? "" : isRj ? num(t.buah) + " buah" : t.type === "MONTONG" ? num(t.kg) + " KG" : num(t.buah) + " buah";
+      return {
+        label: isExp ? "Pengeluaran: " + (t.description || "") : (typeName[t.type] || t.type),
+        d: [t.time || "-", isRj ? "" : qty, payment, manyWho ? (t.cashier || "-") + "/" + (t.area || "-") : ""].filter(Boolean).join(" · "),
+        value: isExp ? rupiah(-expenseOf(t)) : isRj ? qty : rupiah(t.total),
+        color: isExp || isRj ? "#a65e58" : "#365b43"
+      };
+    }));
+  }
+
+  y += 16;
+  txt("NAY NAY DURIAN", W / 2, y + 20, F(20), "#879187", "center");
+  y += 56;
+
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = y;
+  out.getContext("2d").drawImage(big, 0, 0);
+
+  const fileName = "laporan-nay-nay-durian-" + date + ".jpg";
+  let dataUrl;
+  try {
+    dataUrl = out.toDataURL("image/jpeg", 0.92);
+  } catch (e) {
+    if (skipLogo !== true) downloadJPG(true);
+    else notify("Laporan gagal dibuat.");
+    return;
+  }
+  $("reportImg").src = dataUrl;
+  $("reportLink").href = dataUrl;
+  $("reportLink").setAttribute("download", fileName);
+
+  shareFile = null;
+  $("reportShare").classList.add("hidden");
+  out.toBlob(blob => {
+    if (!blob) return;
+    try {
+      const file = new File([blob], fileName, { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        shareFile = file;
+        $("reportShare").classList.remove("hidden");
+      }
+    } catch (e) { /* abaikan */ }
+  }, "image/jpeg", 0.92);
+
+  $("imgModal").classList.remove("hidden");
+}
+
+async function shareReport() {
+  if (!shareFile) return;
+  try {
+    await navigator.share({ files: [shareFile], title: "Laporan NAY NAY DURIAN" });
+  } catch (e) { /* dibatalkan */ }
+}
+
+/* ===== LOGO ===== */
+
+let logoImg = null;
+
+function applyLogo() {
+  const box = document.querySelector(".logo");
+  if (!box) return;
+  box.innerHTML = "";
+  logoImg = null;
+
+  if (LOGO_SRC) {
+    const img = new Image();
+    img.alt = "Logo";
+    img.onerror = () => { box.textContent = "🌿"; logoImg = null; };
+    img.src = LOGO_SRC;
+    box.appendChild(img);
+    logoImg = img;
+  } else {
+    box.textContent = "🌿";
+  }
+}
+
+/* ===== INSTALL APLIKASI (PWA) ===== */
+
+const INSTALL_HIDE_KEY = "durian_pos_v3_install_hidden";
+let deferredPrompt = null;
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function installSnoozed() {
+  return Date.now() - num(loadData(INSTALL_HIDE_KEY, 0)) < 7 * 24 * 3600 * 1000;
+}
+
+function snoozeInstall() {
+  try { writeData(INSTALL_HIDE_KEY, Date.now()); } catch (e) { /* abaikan */ }
+}
+
+function showInstallBanner(force) {
+  if (isStandalone()) return;
+  const iosMode = !deferredPrompt && isIOS();
+  if (!deferredPrompt && !iosMode) return;
+
+  $("installText").textContent = iosMode
+    ? "Tekan tombol Bagikan (kotak dengan panah ke atas) di Safari, lalu pilih “Tambah ke Layar Utama”."
+    : "Buka dari layar utama seperti aplikasi biasa, lebih cepat dan layar penuh.";
+  $("installGo").textContent = iosMode ? "Mengerti" : "Install";
+  $("btnInstall").classList.remove("hidden");
+
+  if (force === true || !installSnoozed()) $("installBanner").classList.add("show");
+}
+
+function hideInstallBanner() {
+  $("installBanner").classList.remove("show");
+}
+
+async function doInstall() {
+  hideInstallBanner();
+
+  if (deferredPrompt) {
+    const promptEvent = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      promptEvent.prompt();
+      await promptEvent.userChoice;
+    } catch (e) { /* abaikan */ }
+    $("btnInstall").classList.add("hidden");
+    return;
+  }
+
+  snoozeInstall();
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner(false);
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  hideInstallBanner();
+  $("btnInstall").classList.add("hidden");
+  toast("Aplikasi berhasil dipasang.");
+});
+
+/* Service worker (agar bisa di-install dan dibuka offline). Harus lewat HTTPS. */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* abaikan */ });
+  });
+}
+
+/* ===== MULAI APLIKASI ===== */
+
+function init() {
+  if (!store) $("storageWarn").classList.remove("hidden");
+
+  $("date").value = today();
+  $("reportDate").value = today();
+  $("historyDate").value = today();
+
+  renderCashiers();
+  syncArea();
+  changeType();
+
+  applyLogo();
+
+  on("navSales", "click", () => showPage("sales"));
+  on("navSummary", "click", () => showPage("summary"));
+  on("navHistory", "click", () => showPage("history"));
+
+  on("cashier", "change", syncArea);
+  on("btnAddCashier", "click", addCashier);
+  on("type", "change", changeType);
+  on("montongKg", "input", updatePreview);
+  on("montongPrice", "input", updatePreview);
+  on("btnSale", "click", openPayment);
+  on("btnReject", "click", saveReject);
+  on("btnExpense", "click", saveExpense);
+
+  on("payQris", "click", () => confirmPayment("QRIS"));
+  on("payCash", "click", () => confirmPayment("TUNAI"));
+  on("payCancel", "click", closePayment);
+
+  on("reportDate", "change", renderSummary);
+  on("btnJpg", "click", downloadJPG);
+  on("historyDate", "change", renderHistory);
+  on("historyFilter", "change", renderHistory);
+
+  on("dlgOk", "click", () => dlgDone(true));
+  on("dlgCancel", "click", () => dlgDone(false));
+  on("dlgInput", "keydown", e => { if (e.key === "Enter") dlgDone(true); });
+  on("imgClose", "click", () => $("imgModal").classList.add("hidden"));
+  on("reportShare", "click", shareReport);
+  on("installGo", "click", doInstall);
+  on("installClose", "click", () => { hideInstallBanner(); snoozeInstall(); });
+  on("btnInstall", "click", () => { if (deferredPrompt) doInstall(); else showInstallBanner(true); });
+
+  setTimeout(() => { if (!deferredPrompt && isIOS()) showInstallBanner(false); }, 1500);
+
+  showPage("sales");
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
