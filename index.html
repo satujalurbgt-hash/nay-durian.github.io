@@ -1118,12 +1118,15 @@ function snoozeInstall() {
 function showInstallBanner(force) {
   if (isStandalone()) return;
   const iosMode = !deferredPrompt && isIOS();
-  if (!deferredPrompt && !iosMode) return;
+  const manualMode = !deferredPrompt && !iosMode && /android|mobile/i.test(navigator.userAgent);
+  if (!deferredPrompt && !iosMode && !manualMode) return;
 
   $("installText").textContent = iosMode
     ? "Tekan tombol Bagikan (kotak dengan panah ke atas) di Safari, lalu pilih “Tambah ke Layar Utama”."
+    : manualMode
+    ? "Buka menu ⋮ di pojok kanan atas Chrome, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”."
     : "Buka dari layar utama seperti aplikasi biasa, lebih cepat dan layar penuh.";
-  $("installGo").textContent = iosMode ? "Mengerti" : "Install";
+  $("installGo").textContent = (iosMode || manualMode) ? "Mengerti" : "Install";
   $("btnInstall").classList.remove("hidden");
 
   if (force === true || !installSnoozed()) $("installBanner").classList.add("show");
@@ -1216,7 +1219,7 @@ function init() {
   on("installClose", "click", () => { hideInstallBanner(); snoozeInstall(); });
   on("btnInstall", "click", () => { if (deferredPrompt) doInstall(); else showInstallBanner(true); });
 
-  setTimeout(() => { if (!deferredPrompt && isIOS()) showInstallBanner(false); }, 1500);
+  setTimeout(() => { if (!deferredPrompt) showInstallBanner(false); }, 2500);
 
   showPage("sales");
 }
