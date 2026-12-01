@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NAY NAY">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="nay.jpeg">
+<link rel="icon" type="image/jpeg" href="nay.jpeg">
 <style>
 :root{--green:#365b43;--sage:#8da58c;--cream:#f5f4ec;--ink:#304036;--muted:#879187;--line:#e7e9e1}
 *{box-sizing:border-box}
@@ -956,18 +956,6 @@ function downloadJPG(skipLogo) {
   });
   y += infoH + 16;
 
-  /* Total bersih */
-  const netGrad = ctx.createLinearGradient(M, y, W - M, y + 170);
-  netGrad.addColorStop(0, "#294d36");
-  netGrad.addColorStop(1, "#537b5c");
-  rrPath(ctx, M, y, CW, 170, 22);
-  ctx.fillStyle = netGrad;
-  ctx.fill();
-  txt("TOTAL BERSIH", M + 32, y + 44, F(22, true), "#cfe0cf");
-  txt(rupiah(net), M + 32, y + 112, F(64, true), "#ffffff", "left", CW - 64);
-  txt(sales.length + " transaksi penjualan", M + 32, y + 150, F(22), "#e6efe6");
-  y += 170 + 8;
-
   /* Ringkasan 3 kolom */
   sectionTitle("Ringkasan");
   const buahOf = k => sumBy(sales.filter(t => t.type === k), t => t.buah);
@@ -1026,6 +1014,19 @@ function downloadJPG(skipLogo) {
   }
 
   y += 16;
+  /* Total bersih (paling bawah) */
+  const netGrad = ctx.createLinearGradient(M, y, W - M, y + 170);
+  netGrad.addColorStop(0, "#294d36");
+  netGrad.addColorStop(1, "#537b5c");
+  rrPath(ctx, M, y, CW, 170, 22);
+  ctx.fillStyle = netGrad;
+  ctx.fill();
+  txt("TOTAL BERSIH", M + 32, y + 44, F(22, true), "#cfe0cf");
+  txt(rupiah(net), M + 32, y + 112, F(64, true), "#ffffff", "left", CW - 64);
+  txt(sales.length + " transaksi penjualan", M + 32, y + 150, F(22), "#e6efe6");
+  y += 170 + 8;
+
+  y += 8;
   txt("NAY NAY DURIAN", W / 2, y + 20, F(20), "#879187", "center");
   y += 56;
 
