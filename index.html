@@ -96,6 +96,10 @@ th{background:#f0f4ed;color:var(--green)}
 .dayb.sel{background:var(--green);border-color:var(--green);color:#fff}
 .dayb.sel .dn{color:#dbe7db}
 .dayb.sel.has .dot{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #e0e6dc;background:#fafbf8;color:var(--green);border-radius:20px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-family:inherit}
+.chip.active{background:var(--green);border-color:var(--green);color:#fff}
+#area,#dlgInput,#expenseNote{text-transform:uppercase}
 @media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}.dayb .dn .full{display:inline}.dayb .dn .short{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
@@ -107,7 +111,7 @@ th{background:#f0f4ed;color:var(--green)}
     <div class="logo" id="logoBox">🌿</div>
     <div>
       <h1>NAY NAY DURIAN</h1>
-      <p>SMART SALES MANAGEMENT</p>
+      <p>SUPPLIER DURIAN BALI</p>
       <button id="btnInstall" class="pill hidden" type="button">📲 Install Aplikasi</button>
     </div>
   </div>
@@ -133,13 +137,13 @@ th{background:#f0f4ed;color:var(--green)}
   <section id="pageSales">
     <div class="card">
       <div class="title">Data Kasir</div>
-      <label for="cashier">Nama Kasir</label>
-      <div class="grid">
-        <select id="cashier"></select>
-        <button id="btnAddCashier" class="btn soft" type="button">＋ Tambah Kasir</button>
-      </div>
-      <label for="area">Area / Lokasi</label>
-      <input id="area" placeholder="Contoh: Dalung 1">
+      <label>Nama Kasir *</label>
+      <select id="cashier" class="hidden" aria-hidden="true" tabindex="-1"></select>
+      <div id="cashierChips" class="chips"></div>
+      <p class="muted"></p>
+      <button id="btnAddCashier" class="btn soft full" type="button">＋ Tambah Kasir</button>
+      <label for="area">Area / Lokasi *</label>
+      <input id="area" placeholder="">
       <label for="date">Tanggal Transaksi</label>
       <input type="date" id="date">
     </div>
@@ -158,7 +162,7 @@ th{background:#f0f4ed;color:var(--green)}
         <label for="fruitCount">Jumlah Buah</label>
         <input type="number" id="fruitCount" min="0" placeholder="Jumlah buah">
         <label for="fruitTotal">Total Penjualan (Rp)</label>
-        <input type="number" id="fruitTotal" min="1" placeholder="Total penjualan">
+        <input type="text" inputmode="numeric" id="fruitTotal" placeholder="" autocomplete="off">
       </div>
 
       <div id="montongForm" class="hidden">
@@ -167,7 +171,7 @@ th{background:#f0f4ed;color:var(--green)}
         <label for="montongKg">Berat (KG)</label>
         <input type="number" id="montongKg" min="0" step="0.01" placeholder="Berat KG">
         <label for="montongPrice">Harga per KG (Rp)</label>
-        <input type="number" id="montongPrice" min="0" placeholder="Harga per KG">
+        <input type="text" inputmode="numeric" id="montongPrice" placeholder="Contoh: 80.000" autocomplete="off">
         <div class="preview">
           <small>TOTAL MONTONG</small>
           <strong id="montongPreview">Rp0</strong>
@@ -187,9 +191,9 @@ th{background:#f0f4ed;color:var(--green)}
     <div class="card">
       <div class="title">Catat Pengeluaran</div>
       <label for="expenseNote">Keterangan Pengeluaran</label>
-      <input id="expenseNote" placeholder="Contoh: bensin, plastik, makan">
+      <input id="expenseNote" placeholder="">
       <label for="expenseAmount">Jumlah Pengeluaran (Rp)</label>
-      <input type="number" id="expenseAmount" min="1" placeholder="Jumlah pengeluaran">
+      <input type="text" inputmode="numeric" id="expenseAmount" placeholder="" autocomplete="off">
       <button id="btnExpense" class="btn soft full" type="button">SIMPAN PENGELUARAN</button>
       <p class="muted"></p>
     </div>
@@ -269,6 +273,17 @@ th{background:#f0f4ed;color:var(--green)}
   </div>
 </div>
 
+<!-- MENU KASIR (tahan lama nama kasir) -->
+<div id="cashierMenu" class="modal-bg top hidden">
+  <div class="modal">
+    <h3 id="cmName"></h3>
+    <p>Pilih tindakan untuk kasir ini.</p>
+    <button id="cmEdit" class="btn soft" type="button">✏️ EDIT NAMA</button>
+    <button id="cmDelete" class="btn danger" type="button">🗑 HAPUS KASIR</button>
+    <button id="cmClose" class="btn soft" type="button">TUTUP</button>
+  </div>
+</div>
+
 <!-- DIALOG UMUM (pengganti alert / confirm / prompt) -->
 <div id="dlg" class="modal-bg top hidden">
   <div class="modal">
@@ -303,6 +318,7 @@ const LOGO_SRC = "nay.jpeg";
 const TX_KEY = "durian_pos_v3_transactions";
 const CASHIER_KEY = "durian_pos_v3_cashiers";
 const AREA_KEY = "durian_pos_v3_cashier_areas";
+const SEL_KEY = "durian_pos_v3_cashier_selected";
 
 const memStore = {};
 let store = null;
@@ -332,13 +348,34 @@ function writeData(key, value) {
 }
 
 let transactions = loadData(TX_KEY, []);
-let cashiers = loadData(CASHIER_KEY, ["Kasir 1"]);
+let cashiers = loadData(CASHIER_KEY, []);
 let cashierAreas = loadData(AREA_KEY, {});
 let pendingSale = null;
 
 if (!Array.isArray(transactions)) transactions = [];
-if (!Array.isArray(cashiers) || !cashiers.length) cashiers = ["Kasir 1"];
-if (!cashierAreas || typeof cashierAreas !== "object" || Array.isArray(cashierAreas)) cashierAreas = {};
+if (!Array.isArray(cashiers)) cashiers = [];
+
+/* Semua nama kasir, area, dan keterangan otomatis HURUF KAPITAL */
+const up = v => String(v ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+
+cashiers = [...new Set(cashiers.map(up).filter(Boolean))];
+{
+  const upAreas = {};
+  Object.keys(cashierAreas).forEach(k => { upAreas[up(k)] = up(cashierAreas[k]); });
+  cashierAreas = upAreas;
+}
+transactions.forEach(t => {
+  if (t.cashier) t.cashier = up(t.cashier);
+  if (t.area) t.area = up(t.area);
+  if (t.description) t.description = up(t.description);
+});
+
+/* Hapus "KASIR 1" bawaan lama (jika belum dipakai di transaksi mana pun) */
+if (cashiers.includes("KASIR 1") && !transactions.some(t => t.cashier === "KASIR 1")) {
+  cashiers = cashiers.filter(c => c !== "KASIR 1");
+  delete cashierAreas["KASIR 1"];
+}
+try { saveData(); } catch (e) { /* abaikan */ }
 
 function saveData() {
   try {
@@ -418,7 +455,7 @@ function dialog(opts) {
     $("dlgTitle").textContent = opts.title || "NAY NAY DURIAN";
     $("dlgMsg").textContent = opts.message || "";
     $("dlgInput").classList.toggle("hidden", !opts.input);
-    $("dlgInput").value = "";
+    $("dlgInput").value = opts.value || "";
     $("dlgInput").placeholder = opts.placeholder || "";
     $("dlgOk").textContent = opts.ok || "OK";
     $("dlgCancel").textContent = opts.cancel || "Batal";
@@ -450,16 +487,108 @@ function askText(message, placeholder) {
   return dialog({ title: "Tambah Kasir", message, input: true, placeholder, showCancel: true, ok: "Simpan" });
 }
 
+/* ===== INPUT: HURUF KAPITAL & FORMAT RUPIAH (50.000) ===== */
+
+function upperInput(el) {
+  const a = el.selectionStart, b = el.selectionEnd;
+  el.value = el.value.toUpperCase();
+  try { el.setSelectionRange(a, b); } catch (e) { /* abaikan */ }
+}
+
+function moneyVal(id) {
+  return Number(String($(id).value || "").replace(/\D/g, "")) || 0;
+}
+
+function fmtMoney(id) {
+  const el = $(id);
+  const digits = String(el.value || "").replace(/\D/g, "").replace(/^0+/, "");
+  el.value = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
 /* ===== KASIR ===== */
 
+function cleanName(v) {
+  return String(v || "").replace(/\s+/g, " ").trim().toUpperCase();
+}
+
+function nameExists(name, except) {
+  const low = name.toLowerCase();
+  return cashiers.some(item => item !== except && item.toLowerCase() === low);
+}
+
 function renderCashiers() {
-  $("cashier").innerHTML = "";
+  const sel = $("cashier");
+  sel.innerHTML = "";
   cashiers.forEach(name => {
     const option = document.createElement("option");
     option.value = name;
     option.textContent = name;
-    $("cashier").appendChild(option);
+    sel.appendChild(option);
   });
+
+  const saved = String(loadData(SEL_KEY, "")).toUpperCase();
+  if (cashiers.length) sel.value = cashiers.includes(saved) ? saved : cashiers[0];
+  renderChips();
+  syncArea();
+}
+
+function renderChips() {
+  const box = $("cashierChips");
+  box.innerHTML = "";
+  const current = $("cashier").value;
+
+  if (!cashiers.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.style.padding = "10px 0";
+    empty.textContent = "Belum ada kasir. Tekan “＋ Tambah Kasir” untuk memulai.";
+    box.appendChild(empty);
+    return;
+  }
+
+  cashiers.forEach(name => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (name === current ? " active" : "");
+    btn.textContent = name;
+    attachChip(btn, name);
+    box.appendChild(btn);
+  });
+}
+
+function attachChip(btn, name) {
+  let timer = null, fired = false, sx = 0, sy = 0;
+  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+
+  btn.addEventListener("pointerdown", e => {
+    fired = false;
+    sx = e.clientX;
+    sy = e.clientY;
+    clear();
+    timer = setTimeout(() => {
+      timer = null;
+      fired = true;
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (err) { /* abaikan */ } }
+      openCashierMenu(name);
+    }, 550);
+  });
+  btn.addEventListener("pointermove", e => {
+    if (timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) clear();
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, clear));
+  btn.addEventListener("click", () => {
+    if (fired) { fired = false; return; }
+    selectCashier(name);
+  });
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+function selectCashier(name) {
+  if (!name) return;
+  $("cashier").value = name;
+  try { writeData(SEL_KEY, name); } catch (e) { /* abaikan */ }
+  syncArea();
+  renderChips();
 }
 
 function syncArea() {
@@ -468,22 +597,29 @@ function syncArea() {
 
 function getArea() {
   const cashier = $("cashier").value || "-";
-  const area = $("area").value.trim();
+  const area = up($("area").value);
   if (cashier !== "-") cashierAreas[cashier] = area;
   return area || "-";
 }
 
+function saveAreaNow() {
+  const cashier = $("cashier").value;
+  if (!cashier) return;
+  cashierAreas[cashier] = up($("area").value);
+  saveData();
+}
+
 async function addCashier() {
-  const name = await askText("Masukkan nama kasir baru:", "Contoh: Kasir 2");
+  const name = await askText("Masukkan nama kasir baru:", "Contoh: Budi");
   if (name === null) return;
-  const clean = name.trim();
+  const clean = cleanName(name);
   if (!clean) {
     await notify("Nama kasir tidak boleh kosong.");
     return;
   }
 
-  if (cashiers.some(item => item.toLowerCase() === clean.toLowerCase())) {
-    await notify("Nama kasir sudah terdaftar.");
+  if (nameExists(clean, null)) {
+    await notify("Nama kasir sudah terdaftar. Gunakan nama yang berbeda.");
     return;
   }
 
@@ -491,12 +627,118 @@ async function addCashier() {
   if (!saveData()) { cashiers.pop(); return; }
 
   renderCashiers();
-  $("cashier").value = clean;
-  syncArea();
+  selectCashier(clean);
   toast("Kasir berhasil ditambahkan.");
 }
 
+let menuCashier = null;
+
+function openCashierMenu(name) {
+  menuCashier = name;
+  $("cmName").textContent = name;
+  $("cashierMenu").classList.remove("hidden");
+}
+
+function closeCashierMenu() {
+  $("cashierMenu").classList.add("hidden");
+}
+
+async function editCashier() {
+  const old = menuCashier;
+  closeCashierMenu();
+  if (!old) return;
+
+  const name = await dialog({
+    title: "Edit Kasir", message: "Ubah nama kasir:", input: true,
+    value: old, placeholder: "Nama kasir", showCancel: true, ok: "Simpan"
+  });
+  if (name === null) return;
+
+  const clean = cleanName(name);
+  if (!clean) { await notify("Nama kasir tidak boleh kosong."); return; }
+  if (clean === old) return;
+  if (nameExists(clean, old)) {
+    await notify("Nama kasir sudah terdaftar. Gunakan nama yang berbeda.");
+    return;
+  }
+
+  const snap = {
+    c: cashiers.slice(),
+    a: Object.assign({}, cashierAreas),
+    t: JSON.parse(JSON.stringify(transactions))
+  };
+
+  const wasSelected = $("cashier").value === old;
+  const idx = cashiers.indexOf(old);
+  if (idx < 0) return;
+
+  cashiers[idx] = clean;
+  if (Object.prototype.hasOwnProperty.call(cashierAreas, old)) {
+    cashierAreas[clean] = cashierAreas[old];
+    delete cashierAreas[old];
+  }
+  transactions.forEach(t => { if (t.cashier === old) t.cashier = clean; });
+
+  if (!saveData()) {
+    cashiers = snap.c;
+    cashierAreas = snap.a;
+    transactions = snap.t;
+    return;
+  }
+
+  renderCashiers();
+  if (wasSelected) selectCashier(clean);
+  renderSummary();
+  renderHistory();
+  toast("Nama kasir berhasil diubah.");
+}
+
+async function deleteCashier() {
+  const name = menuCashier;
+  closeCashierMenu();
+  if (!name) return;
+
+  if (!(await ask('Hapus kasir "' + name + '"?\nRiwayat transaksi yang sudah ada tetap tersimpan.', "Hapus"))) return;
+
+  const oldList = cashiers.slice();
+  const oldAreas = Object.assign({}, cashierAreas);
+  const wasSelected = $("cashier").value === name;
+
+  cashiers = cashiers.filter(c => c !== name);
+  delete cashierAreas[name];
+
+  if (!saveData()) {
+    cashiers = oldList;
+    cashierAreas = oldAreas;
+    return;
+  }
+
+  renderCashiers();
+  if (wasSelected && cashiers.length) selectCashier(cashiers[0]);
+  toast("Kasir berhasil dihapus.");
+}
+
 /* ===== PENJUALAN ===== */
+
+async function requireCashier() {
+  if (cashiers.length && $("cashier").value) {
+    if (up($("area").value)) return true;
+    showPage("sales");
+    await notify("Area / Lokasi wajib diisi sebelum melakukan transaksi.");
+    $("area").focus();
+    return false;
+  }
+
+  showPage("sales");
+  window.scrollTo(0, 0);
+  const go = await dialog({
+    title: "Belum Ada Kasir",
+    message: "Nama kasir dan area wajib diisi lengkap. Tambahkan data kasir terlebih dahulu sebelum melakukan transaksi.",
+    showCancel: true, ok: "Tambah Kasir", cancel: "Nanti"
+  });
+  if (go) await addCashier();
+  return false;
+}
 
 function changeType() {
   const isMontong = $("type").value === "MONTONG";
@@ -506,10 +748,11 @@ function changeType() {
 }
 
 function updatePreview() {
-  $("montongPreview").textContent = rupiah(num($("montongKg").value) * num($("montongPrice").value));
+  $("montongPreview").textContent = rupiah(num($("montongKg").value) * moneyVal("montongPrice"));
 }
 
 async function openPayment() {
+  if (!(await requireCashier())) return;
   const type = $("type").value;
   const date = $("date").value;
   const cashier = $("cashier").value;
@@ -527,7 +770,7 @@ async function openPayment() {
   if (type === "MONTONG") {
     sale.banyak = num($("montongBanyak").value);
     sale.kg = num($("montongKg").value);
-    sale.pricePerKg = num($("montongPrice").value);
+    sale.pricePerKg = moneyVal("montongPrice");
 
     if (sale.kg <= 0 || sale.pricePerKg <= 0) {
       await notify("Masukkan berat KG dan harga per KG.");
@@ -536,7 +779,7 @@ async function openPayment() {
     sale.total = Math.round(sale.kg * sale.pricePerKg);
   } else {
     sale.buah = num($("fruitCount").value);
-    sale.total = Math.round(num($("fruitTotal").value));
+    sale.total = moneyVal("fruitTotal");
 
     if (sale.buah <= 0) {
       await notify("Masukkan jumlah buah.");
@@ -591,6 +834,7 @@ function clearSaleForm() {
 /* ===== RIJEK ===== */
 
 async function saveReject() {
+  if (!(await requireCashier())) return;
   const count = num($("rejectCount").value);
   const date = $("date").value || today();
 
@@ -621,8 +865,9 @@ async function saveReject() {
 /* ===== PENGELUARAN ===== */
 
 async function saveExpense() {
-  const note = $("expenseNote").value.trim();
-  const amount = Math.round(num($("expenseAmount").value));
+  if (!(await requireCashier())) return;
+  const note = up($("expenseNote").value);
+  const amount = moneyVal("expenseAmount");
   const date = $("date").value || today();
 
   if (!note) { await notify("Masukkan keterangan pengeluaran."); return; }
@@ -1415,11 +1660,19 @@ function init() {
   on("navSummary", "click", () => showPage("summary"));
   on("navHistory", "click", () => showPage("history"));
 
-  on("cashier", "change", syncArea);
+  on("area", "input", () => { upperInput($("area")); saveAreaNow(); });
+  on("expenseNote", "input", () => upperInput($("expenseNote")));
+  on("dlgInput", "input", () => upperInput($("dlgInput")));
+  on("fruitTotal", "input", () => fmtMoney("fruitTotal"));
+  on("expenseAmount", "input", () => fmtMoney("expenseAmount"));
+  on("cmEdit", "click", editCashier);
+  on("cmDelete", "click", deleteCashier);
+  on("cmClose", "click", closeCashierMenu);
+  on("cashierMenu", "click", e => { if (e.target.id === "cashierMenu") closeCashierMenu(); });
   on("btnAddCashier", "click", addCashier);
   on("type", "change", changeType);
   on("montongKg", "input", updatePreview);
-  on("montongPrice", "input", updatePreview);
+  on("montongPrice", "input", () => { fmtMoney("montongPrice"); updatePreview(); });
   on("btnSale", "click", openPayment);
   on("btnReject", "click", saveReject);
   on("btnExpense", "click", saveExpense);
