@@ -1717,6 +1717,105 @@ if (document.readyState === "loading") {
 } else {
   init();
 }
+
+/* ===== FIREBASE SYNC KE ADMIN ===== */
+(function () {
+  var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBsuzh2qcC_0yUng9MNAztpnet5fUJrRqw",
+  authDomain: "studio-4293672680-88d97.firebaseapp.com",
+  databaseURL: "https://studio-4293672680-88d97-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "studio-4293672680-88d97",
+  storageBucket: "studio-4293672680-88d97.firebasestorage.app",
+  messagingSenderId: "229563344179",
+  appId: "1:229563344179:web:f3173638cede275adb0a46"
+};
+  var SYNC_KEY = "durian_pos_v3_firebase_synced";
+  var BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var SDK = ["firebase-app-compat.js", "firebase-database-compat.js", "firebase-auth-compat.js"];
+  var fdb = null, fauth = null, running = false, again = false, timer = null;
+
+  function fk(v) {
+    var s = String(v === undefined || v === null || v === "" ? "-" : v).replace(/[.$#\[\]\/]/g, "_");
+    return s || "_";
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("Gagal memuat " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function sync() {
+    if (!fdb) return;
+    if (running) { again = true; return; }
+    if (navigator.onLine === false) return;
+    running = true;
+
+    (fauth.currentUser ? Promise.resolve() : fauth.signInAnonymously()).then(function () {
+      var synced = loadData(SYNC_KEY, {});
+      if (!synced || typeof synced !== "object") synced = {};
+      var current = {}, upd = {};
+
+      cashiers.forEach(function (c) {
+        var p = "profil/" + fk(c);
+        current[p] = 1;
+        upd[p] = { nama: c, area: cashierAreas[c] || "" };
+      });
+
+      transactions.forEach(function (t) {
+        if (!t || typeof t !== "object") return;
+        var id = fk(t.id);
+        var p = "kasir/" + fk(t.cashier) + "/" + id;
+        current[p] = 1;
+        if (!synced[p]) upd[p] = Object.assign({}, t, { id: id });
+      });
+
+      Object.keys(synced).forEach(function (p) {
+        if (!current[p]) upd[p] = null;
+      });
+
+      if (!Object.keys(upd).length) return;
+      return fdb.ref().update(upd).then(function () { writeData(SYNC_KEY, current); });
+    }).catch(function (e) {
+      console.warn("Sinkron Firebase gagal:", e && e.message ? e.message : e);
+    }).then(function () {
+      running = false;
+      if (again) { again = false; schedule(); }
+    });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(sync, 400);
+  }
+
+  function start() {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fdb = firebase.database();
+    fauth = firebase.auth();
+
+    var originalSave = saveData;
+    saveData = function () {
+      var ok = originalSave.apply(this, arguments);
+      if (ok) schedule();
+      return ok;
+    };
+
+    window.addEventListener("online", schedule);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
+    schedule();
+  }
+
+  SDK.reduce(function (p, f) {
+    return p.then(function () { return loadScript(BASE + f); });
+  }, Promise.resolve()).then(start).catch(function (e) {
+    console.warn("Firebase tidak dapat dimuat:", e && e.message ? e.message : e);
+  });
+})();
 </script>
 </body>
 </html>
