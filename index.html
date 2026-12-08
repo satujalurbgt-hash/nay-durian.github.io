@@ -19,6 +19,7 @@ header{background:linear-gradient(130deg,#294d36,#64866b);color:#fff;padding:17p
 .logo img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
 .brand h1{margin:0;font-size:20px;letter-spacing:1px}
 .brand p{margin:5px 0 0;font-size:10px;opacity:.8}
+.headcashier{display:inline-block;margin-top:7px;background:#ffffff2e;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:bold;max-width:100%;overflow-wrap:anywhere}
 main{max-width:950px;margin:auto;padding:15px 15px 100px}
 .hero{background:linear-gradient(120deg,#6f8d72,#a4b49a);border-radius:17px;padding:20px;color:#fff;margin-bottom:15px}
 .hero h2{margin:8px 0}.hero p{margin:0;font-size:12px}
@@ -99,7 +100,11 @@ th{background:#f0f4ed;color:var(--green)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #e0e6dc;background:#fafbf8;color:var(--green);border-radius:20px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-family:inherit}
 .chip.active{background:var(--green);border-color:var(--green);color:#fff}
-#area,#dlgInput,#expenseNote{text-transform:uppercase}
+.subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.subtabs button{border:1px solid #e0e6dc;background:#fafbf8;color:var(--green);padding:11px 2px;border-radius:12px;font-size:11px;font-weight:bold;cursor:pointer;font-family:inherit;line-height:1.3}
+.subtabs button .ic{display:block;font-size:18px;margin-bottom:3px}
+.subtabs button.active{background:var(--green);border-color:var(--green);color:#fff}
+#area,#dlgInput,#expenseNote,#rejectNote{text-transform:uppercase}
 @media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}.dayb .dn .full{display:inline}.dayb .dn .short{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
@@ -112,6 +117,7 @@ th{background:#f0f4ed;color:var(--green)}
     <div>
       <h1>NAY NAY DURIAN</h1>
       <p>SUPPLIER DURIAN BALI</p>
+      <div id="headCashier" class="headcashier hidden"></div>
       <button id="btnInstall" class="pill hidden" type="button">📲 Install Aplikasi</button>
     </div>
   </div>
@@ -135,7 +141,14 @@ th{background:#f0f4ed;color:var(--green)}
   </nav>
 
   <section id="pageSales">
-    <div class="card">
+    <div class="subtabs">
+      <button id="subKasir" type="button"><span class="ic">👤</span>Data Kasir</button>
+      <button id="subSales" type="button" class="active"><span class="ic">🧾</span>Input Penjualan</button>
+      <button id="subReject" type="button"><span class="ic">⚠️</span>Rijek</button>
+      <button id="subExpense" type="button"><span class="ic">💸</span>Pengeluaran</button>
+    </div>
+
+    <div class="card" id="cardKasir">
       <div class="title">Data Kasir</div>
       <label>Nama Kasir *</label>
       <select id="cashier" class="hidden" aria-hidden="true" tabindex="-1"></select>
@@ -148,14 +161,17 @@ th{background:#f0f4ed;color:var(--green)}
       <input type="date" id="date">
     </div>
 
-    <div class="card">
+    <div class="card" id="cardSales">
       <div class="title">Input Penjualan</div>
       <label for="type">Jenis Durian</label>
       <select id="type">
         <option value="A">Durian A</option>
         <option value="AB">Durian AB</option>
         <option value="C">Durian C</option>
+        <option value="SEDANG">Durian Sedang</option>
+        <option value="SUPER">Durian Super</option>
         <option value="MONTONG">Montong</option>
+        <option value="CAMPURAN">Campuran (AB + C, dll)</option>
       </select>
 
       <div id="normalForm">
@@ -163,6 +179,19 @@ th{background:#f0f4ed;color:var(--green)}
         <input type="number" id="fruitCount" min="0" placeholder="Jumlah buah">
         <label for="fruitTotal">Total Penjualan (Rp)</label>
         <input type="text" inputmode="numeric" id="fruitTotal" placeholder="" autocomplete="off">
+      </div>
+
+      <div id="mixForm" class="hidden">
+        <p class="muted">Isi jumlah buah hanya untuk jenis yang dibeli (minimal 2 jenis).</p>
+        <div class="grid">
+          <div><label for="mixA">Durian A</label><input type="number" id="mixA" min="0" placeholder="0"></div>
+          <div><label for="mixAB">Durian AB</label><input type="number" id="mixAB" min="0" placeholder="0"></div>
+          <div><label for="mixC">Durian C</label><input type="number" id="mixC" min="0" placeholder="0"></div>
+          <div><label for="mixSEDANG">Durian Sedang</label><input type="number" id="mixSEDANG" min="0" placeholder="0"></div>
+          <div><label for="mixSUPER">Durian Super</label><input type="number" id="mixSUPER" min="0" placeholder="0"></div>
+        </div>
+        <label for="mixTotal">Total Penjualan (Rp)</label>
+        <input type="text" inputmode="numeric" id="mixTotal" autocomplete="off">
       </div>
 
       <div id="montongForm" class="hidden">
@@ -181,14 +210,16 @@ th{background:#f0f4ed;color:var(--green)}
       <button id="btnSale" class="btn primary full" type="button">SIMPAN PENJUALAN →</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="cardReject">
       <div class="title">Catatan Rijek</div>
       <label for="rejectCount">Jumlah Buah Rijek</label>
       <input type="number" id="rejectCount" min="1" placeholder="Jumlah buah rijek">
+      <label for="rejectNote">Keterangan (opsional)</label>
+      <input id="rejectNote" placeholder="Boleh dikosongkan" autocomplete="off">
       <button id="btnReject" class="btn soft full" type="button">SIMPAN RIJEK</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="cardExpense">
       <div class="title">Catat Pengeluaran</div>
       <label for="expenseNote">Keterangan Pengeluaran</label>
       <input id="expenseNote" placeholder="">
@@ -319,6 +350,9 @@ const TX_KEY = "durian_pos_v3_transactions";
 const CASHIER_KEY = "durian_pos_v3_cashiers";
 const AREA_KEY = "durian_pos_v3_cashier_areas";
 const SEL_KEY = "durian_pos_v3_cashier_selected";
+
+/* Jenis durian yang bisa digabung dalam satu pembelian CAMPURAN */
+const MIX_KEYS = ["A", "AB", "C", "SEDANG", "SUPER"];
 
 const memStore = {};
 let store = null;
@@ -591,8 +625,19 @@ function selectCashier(name) {
   renderChips();
 }
 
+function updateHeader() {
+  const box = $("headCashier");
+  if (!box) return;
+  const name = $("cashier").value;
+  if (!name) { box.classList.add("hidden"); box.textContent = ""; return; }
+  const area = up($("area").value);
+  box.textContent = "👤 " + name + (area ? " · " + area : "");
+  box.classList.remove("hidden");
+}
+
 function syncArea() {
   $("area").value = cashierAreas[$("cashier").value] || "";
+  updateHeader();
 }
 
 function getArea() {
@@ -718,18 +763,29 @@ async function deleteCashier() {
   toast("Kasir berhasil dihapus.");
 }
 
+/* ===== SUB-MENU HALAMAN PENJUALAN ===== */
+
+function showSub(name) {
+  [["kasir", "Kasir"], ["sales", "Sales"], ["reject", "Reject"], ["expense", "Expense"]].forEach(([k, cap]) => {
+    $("card" + cap).classList.toggle("hidden", k !== name);
+    $("sub" + cap).classList.toggle("active", k === name);
+  });
+}
+
 /* ===== PENJUALAN ===== */
 
 async function requireCashier() {
   if (cashiers.length && $("cashier").value) {
     if (up($("area").value)) return true;
     showPage("sales");
+    showSub("kasir");
     await notify("Area / Lokasi wajib diisi sebelum melakukan transaksi.");
     $("area").focus();
     return false;
   }
 
   showPage("sales");
+  showSub("kasir");
   window.scrollTo(0, 0);
   const go = await dialog({
     title: "Belum Ada Kasir",
@@ -741,9 +797,10 @@ async function requireCashier() {
 }
 
 function changeType() {
-  const isMontong = $("type").value === "MONTONG";
-  $("normalForm").classList.toggle("hidden", isMontong);
-  $("montongForm").classList.toggle("hidden", !isMontong);
+  const t = $("type").value;
+  $("normalForm").classList.toggle("hidden", t === "MONTONG" || t === "CAMPURAN");
+  $("montongForm").classList.toggle("hidden", t !== "MONTONG");
+  $("mixForm").classList.toggle("hidden", t !== "CAMPURAN");
   updatePreview();
 }
 
@@ -777,6 +834,25 @@ async function openPayment() {
       return;
     }
     sale.total = Math.round(sale.kg * sale.pricePerKg);
+  } else if (type === "CAMPURAN") {
+    const items = {};
+    MIX_KEYS.forEach(k => {
+      const n = num($("mix" + k).value);
+      if (n > 0) items[k] = n;
+    });
+    const keys = Object.keys(items);
+    if (keys.length < 2) {
+      await notify("Campuran harus berisi minimal 2 jenis durian.");
+      return;
+    }
+    sale.items = items;
+    sale.label = keys.map(k => k + " " + items[k]).join(" + ");
+    sale.buah = keys.reduce((s, k) => s + items[k], 0);
+    sale.total = moneyVal("mixTotal");
+    if (sale.total <= 0) {
+      await notify("Masukkan total penjualan.");
+      return;
+    }
   } else {
     sale.buah = num($("fruitCount").value);
     sale.total = moneyVal("fruitTotal");
@@ -826,7 +902,8 @@ function closePayment() {
 }
 
 function clearSaleForm() {
-  ["fruitCount", "fruitTotal", "montongBanyak", "montongKg", "montongPrice"]
+  ["fruitCount", "fruitTotal", "montongBanyak", "montongKg", "montongPrice",
+   "mixA", "mixAB", "mixC", "mixSEDANG", "mixSUPER", "mixTotal"]
     .forEach(id => { $(id).value = ""; });
   updatePreview();
 }
@@ -836,6 +913,7 @@ function clearSaleForm() {
 async function saveReject() {
   if (!(await requireCashier())) return;
   const count = num($("rejectCount").value);
+  const note = up($("rejectNote").value);
   const date = $("date").value || today();
 
   if (count <= 0) {
@@ -845,7 +923,7 @@ async function saveReject() {
 
   transactions.push({
     id: newId(), date, time: currentTime(), cashier: $("cashier").value || "-",
-    area: getArea(), type: "RIJEK", banyak: 0, buah: count, kg: 0,
+    area: getArea(), type: "RIJEK", note, banyak: 0, buah: count, kg: 0,
     pricePerKg: 0, total: 0, qris: 0, cash: 0
   });
 
@@ -855,6 +933,7 @@ async function saveReject() {
   }
 
   $("rejectCount").value = "";
+  $("rejectNote").value = "";
   $("reportDate").value = date;
   $("historyDate").value = date;
   renderSummary();
@@ -926,7 +1005,7 @@ function renderSummary() {
   const qris = sumBy(sales, t => t.qris);
   const cash = sumBy(sales, t => t.cash);
 
-  const buahOf = k => sumBy(sales.filter(t => t.type === k), t => t.buah);
+  const buahOf = k => sumBy(sales, t => t.type === k ? t.buah : (t.items && t.items[k]) || 0);
   const montong = sales.filter(t => t.type === "MONTONG");
   const kg = Math.round(sumBy(montong, t => t.kg) * 100) / 100;
 
@@ -935,6 +1014,8 @@ function renderSummary() {
     ["Durian A", buahOf("A") + " Buah"],
     ["Durian AB", buahOf("AB") + " Buah"],
     ["Durian C", buahOf("C") + " Buah"],
+    ["Durian Sedang", buahOf("SEDANG") + " Buah"],
+    ["Durian Super", buahOf("SUPER") + " Buah"],
     ["Montong Banyak", sumBy(montong, t => t.banyak)],
     ["Montong KG", kg.toLocaleString("id-ID") + " KG"],
     ["Jumlah Rijek", sumBy(rejects, t => t.buah) + " Buah"],
@@ -1015,7 +1096,10 @@ function renderHistory() {
       t.time || "-",
       t.cashier || "-",
       t.area || "-",
-      t.type === "PENGELUARAN" ? "PENGELUARAN: " + (t.description || "") : t.type,
+      t.type === "PENGELUARAN" ? "PENGELUARAN: " + (t.description || "")
+        : t.type === "CAMPURAN" ? "CAMPURAN: " + (t.label || "")
+        : t.type === "RIJEK" && t.note ? "RIJEK: " + t.note
+        : t.type,
       t.type === "MONTONG" ? "-" : num(t.buah),
       t.type === "MONTONG" ? num(t.kg) : "-",
       rupiah(amount),
@@ -1333,7 +1417,7 @@ function downloadJPG(skipLogo) {
 
   /* Ringkasan 3 kolom */
   sectionTitle("Ringkasan");
-  const buahOf = k => sumBy(sales.filter(t => t.type === k), t => t.buah);
+  const buahOf = k => sumBy(sales, t => t.type === k ? t.buah : (t.items && t.items[k]) || 0);
   const montong = sales.filter(t => t.type === "MONTONG");
   const kgTotal = Math.round(sumBy(montong, t => t.kg) * 100) / 100;
   const cards = [
@@ -1343,6 +1427,8 @@ function downloadJPG(skipLogo) {
     ["Durian A", buahOf("A") + " buah"],
     ["Durian AB", buahOf("AB") + " buah"],
     ["Durian C", buahOf("C") + " buah"],
+    ["Durian Sedang", buahOf("SEDANG") + " buah"],
+    ["Durian Super", buahOf("SUPER") + " buah"],
     ["Montong", sumBy(montong, t => t.banyak) + " · " + kgTotal.toLocaleString("id-ID") + " KG"],
     ["Rijek", rijekTotal + " buah"],
     ["Pengeluaran", rupiah(totalExpense)]
@@ -1357,7 +1443,7 @@ function downloadJPG(skipLogo) {
     txt(l, x + 20, yy + 34, F(20, true), "#68766b", "left", cw - 40);
     txt(v, x + 20, yy + 72, F(28, true), l === "Pengeluaran" || l === "Rijek" ? "#a65e58" : "#365b43", "left", cw - 40);
   });
-  y += 300;
+  y += Math.ceil(cards.length / 3) * 100;
 
   /* Rincian pengeluaran (hanya jika ada) */
   if (expenses.length) {
@@ -1369,7 +1455,7 @@ function downloadJPG(skipLogo) {
 
   /* Rincian transaksi */
   sectionTitle("Rincian Transaksi (" + rows.length + ")");
-  const typeName = { A: "Durian A", AB: "Durian AB", C: "Durian C", MONTONG: "Montong", RIJEK: "Rijek" };
+  const typeName = { A: "Durian A", AB: "Durian AB", C: "Durian C", SEDANG: "Durian Sedang", SUPER: "Durian Super", MONTONG: "Montong", RIJEK: "Rijek" };
 
   if (!rows.length) {
     listCard([{ label: "Belum ada transaksi", value: "-" }]);
@@ -1380,7 +1466,10 @@ function downloadJPG(skipLogo) {
       const payment = num(t.qris) > 0 ? "QRIS" : num(t.cash) > 0 ? "TUNAI" : "";
       const qty = isExp ? "" : isRj ? num(t.buah) + " buah" : t.type === "MONTONG" ? num(t.kg) + " KG" : num(t.buah) + " buah";
       return {
-        label: isExp ? "Pengeluaran: " + (t.description || "") : (typeName[t.type] || t.type),
+        label: isExp ? "Pengeluaran: " + (t.description || "")
+          : t.type === "CAMPURAN" ? "Campuran " + (t.label || "")
+          : isRj && t.note ? "Rijek: " + t.note
+          : (typeName[t.type] || t.type),
         d: [t.time || "-", isRj ? "" : qty, payment, manyWho ? (t.cashier || "-") + "/" + (t.area || "-") : ""].filter(Boolean).join(" · "),
         value: isExp ? rupiah(-expenseOf(t)) : isRj ? qty : rupiah(t.total),
         color: isExp || isRj ? "#a65e58" : "#365b43"
@@ -1656,14 +1745,22 @@ function init() {
 
   applyLogo();
 
+  on("subKasir", "click", () => showSub("kasir"));
+  on("subSales", "click", () => showSub("sales"));
+  on("subReject", "click", () => showSub("reject"));
+  on("subExpense", "click", () => showSub("expense"));
+  showSub(cashiers.length && up($("area").value) ? "sales" : "kasir");
+
   on("navSales", "click", () => showPage("sales"));
   on("navSummary", "click", () => showPage("summary"));
   on("navHistory", "click", () => showPage("history"));
 
-  on("area", "input", () => { upperInput($("area")); saveAreaNow(); });
+  on("area", "input", () => { upperInput($("area")); saveAreaNow(); updateHeader(); });
   on("expenseNote", "input", () => upperInput($("expenseNote")));
+  on("rejectNote", "input", () => upperInput($("rejectNote")));
   on("dlgInput", "input", () => upperInput($("dlgInput")));
   on("fruitTotal", "input", () => fmtMoney("fruitTotal"));
+  on("mixTotal", "input", () => fmtMoney("mixTotal"));
   on("expenseAmount", "input", () => fmtMoney("expenseAmount"));
   on("cmEdit", "click", editCashier);
   on("cmDelete", "click", deleteCashier);
